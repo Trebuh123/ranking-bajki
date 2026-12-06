@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nasz Ranking — Filmy, Seriale i Bajki</title>
+  <style>
+    :root {
+      --bg-main: #0f1115;
+      --bg-surface: #171a21;
+      --bg-surface-hover: #1e222b;
+      --bg-input: #0c0e12;
+      --border: #2a2f3a;
+      --border-light: #383f4e;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --accent-soft: rgba(225, 29, 72, 0.14);
+      --gold: #eab308;
+      --gold-bg: rgba(234, 179, 8, 0.08);
+      --gold-border: rgba(234, 179, 8, 0.45);
+      --silver: #cbd5e1;
+      --silver-bg: rgba(203, 213, 225, 0.06);
+      --silver-border: rgba(203, 213, 225, 0.35);
+      --bronze: #d97706;
+      --bronze-bg: rgba(217, 119, 6, 0.07);
+      --bronze-border: rgba(217, 119, 6, 0.38);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --transition: 0.2s ease;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 { font-size: 1.55rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .brand p { color: var(--text-muted); font-size: 0.9rem; margin-top: 2px; }
+
+    .sync-status {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .sync-dot.offline { background: #eab308; }
+
+    .backup-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover, .btn:hover { background: var(--bg-surface-hover); border-color: var(--border-light); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+      margin-top: 8px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-danger-ghost { background: transparent; border-color: transparent; color: var(--text-dim); padding: 6px 8px; font-size: 0.8rem; }
+    .btn-danger-ghost:hover { color: #f87171; background: rgba(248, 113, 113, 0.1); }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .panel-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 18px; }
+    .form-group { margin-bottom: 16px; }
+
+    label.field-label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 64px; }
+
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .mode-btn { background: transparent; border: none; color: var(--text-muted); padding: 7px 10px; font-size: 0.84rem; border-radius: 4px; }
+    .mode-btn.active { background: var(--bg-surface-hover); color: var(--text-main); }
+
+    .person-block {
+      border: 1px solid var(--border);
+      background: rgba(12, 14, 18, 0.5);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .person-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .person-header strong { font-size: 0.9rem; }
+    .toggle-person { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer; }
+    .toggle-person input { accent-color: var(--accent); }
+
+    .rating-row { margin-bottom: 12px; }
+    .rating-row:last-child { margin-bottom: 0; }
+    .rating-header { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.84rem; margin-bottom: 4px; }
+    .rating-header span.q-title { font-weight: 500; }
+    .rating-header span.q-sub { color: var(--text-dim); font-size: 0.76rem; display: block; }
+    .rating-val { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    .disabled-section { opacity: 0.35; pointer-events: none; }
+
+    .ranking-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { padding: 6px 12px; border-radius: 99px; font-size: 0.82rem; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-muted); }
+    .pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text-main); }
+    .stats-summary { font-size: 0.85rem; color: var(--text-muted); }
+
+    .ranking-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      transition: border-color var(--transition);
+    }
+    .card:hover { border-color: var(--border-light); }
+
+    .card.top-1 { background: linear-gradient(145deg, var(--gold-bg), var(--bg-surface) 65%); border-color: var(--gold-border); padding: 22px 24px; }
+    .card.top-2 { background: linear-gradient(145deg, var(--silver-bg), var(--bg-surface) 65%); border-color: var(--silver-border); padding: 20px 22px; }
+    .card.top-3 { background: linear-gradient(145deg, var(--bronze-bg), var(--bg-surface) 65%); border-color: var(--bronze-border); padding: 20px 22px; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .card-title-group { display: flex; align-items: flex-start; gap: 12px; }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .top-1 .rank-badge { background: rgba(234, 179, 8, 0.16); border-color: var(--gold); color: var(--gold); font-size: 1rem; }
+    .top-2 .rank-badge { background: rgba(203, 213, 225, 0.14); border-color: var(--silver); color: var(--silver); }
+    .top-3 .rank-badge { background: rgba(217, 119, 6, 0.15); border-color: var(--bronze); color: var(--bronze); }
+
+    .card-title { font-size: 1.12rem; font-weight: 700; line-height: 1.3; }
+    .top-1 .card-title { font-size: 1.25rem; }
+
+    .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+    .type-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .mode-tag { font-size: 0.78rem; color: var(--text-dim); }
+
+    .score-box { text-align: right; flex-shrink: 0; }
+    .score-main { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .top-1 .score-main { color: var(--gold); font-size: 1.65rem; }
+    .top-2 .score-main { color: var(--silver); }
+    .top-3 .score-main { color: var(--bronze); }
+    .score-main span { font-size: 0.85rem; font-weight: 500; color: var(--text-dim); }
+    .score-split { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    .card-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(12, 14, 18, 0.55);
+      border-left: 2px solid var(--border-light);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .card-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(42, 47, 58, 0.7);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .breakdown-toggle { background: transparent; border: none; color: var(--text-muted); font-size: 0.8rem; padding: 4px 0; }
+    .breakdown-toggle:hover { background: transparent; color: var(--text-main); }
+
+    .breakdown-grid {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+    .breakdown-grid.open { display: grid; }
+
+    .breakdown-item {
+      background: var(--bg-input);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .breakdown-item span:first-child { color: var(--text-muted); }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+    .empty-state h3 { color: var(--text-main); margin-bottom: 6px; font-size: 1.05rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-surface-hover);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>🎬 Nasz Wspólny Ranking</h1>
+      <p>Filmy, seriale, bajki i serie obejrzane we dwoje</p>
+    </div>
+    <div class="backup-actions">
+      <div class="sync-status" id="sync-status">
+        <span class="sync-dot offline" id="sync-dot"></span>
+        <span id="sync-text">Łączenie z bazą...</span>
+      </div>
+      <button type="button" id="btn-export">⬇ Eksportuj JSON</button>
+      <label class="btn" for="input-import">⬆ Importuj JSON</label>
+      <input type="file" id="input-import" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="panel-title">Dodaj nowy tytuł</div>
+      <form id="rating-form">
+        <div class="form-group">
+          <label class="field-label" for="title">Tytuł *</label>
+          <input type="text" id="title" placeholder="np. Shrek 2, Interstellar, Arcane..." required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="type">Kategoria</label>
+          <select id="type">
+            <option value="Film">Film</option>
+            <option value="Serial">Serial</option>
+            <option value="Bajka">Bajka</option>
+            <option value="Seria">Seria</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="note">Krótka notatka (opcjonalnie)</label>
+          <textarea id="note" placeholder="Gdzie oglądaliśmy, co nas rozbawiło albo zapadło w pamięć..."></textarea>
+        </div>
+
+        <label class="field-label">Tryb oceniania</label>
+        <div class="mode-switcher">
+          <button type="button" class="mode-btn active" data-mode="shared">Wspólna ocena</button>
+          <button type="button" class="mode-btn" data-mode="split">Osobno: Ja i Ona</button>
+        </div>
+
+        <div id="sliders-container"></div>
+        <button type="submit" class="btn-primary">Dodaj do rankingu</button>
+      </form>
+    </section>
+
+    <section>
+      <div class="ranking-controls">
+        <div class="filter-pills">
+          <button type="button" class="pill active" data-filter="Wszystkie">Wszystkie</button>
+          <button type="button" class="pill" data-filter="Film">Filmy</button>
+          <button type="button" class="pill" data-filter="Serial">Seriale</button>
+          <button type="button" class="pill" data-filter="Bajka">Bajki</button>
+          <button type="button" class="pill" data-filter="Seria">Serie</button>
+        </div>
+        <div class="stats-summary" id="stats-summary">0 pozycji</div>
+      </div>
+
+      <div class="ranking-list" id="ranking-list"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    deleteDoc,
+    doc,
+    onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDT81iitv7lcHAGIc2QVXskjUJaEcjB1mc",
+    authDomain: "ranking-6328f.firebaseapp.com",
+    projectId: "ranking-6328f",
+    storageBucket: "ranking-6328f.firebasestorage.app",
+    messagingSenderId: "430022636418",
+    appId: "1:430022636418:web:7223450a59638dcfd0159b",
+    measurementId: "G-M6T4QZ9X6L"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const rankingCol = collection(db, "ranking");
+
+  const CRITERIA = [
+    { key: 'plot', label: 'Wciągająca fabuła', sub: 'Czy nie nudziło?' },
+    { key: 'vibeEmotion', label: 'Klimat i emocje', sub: 'Czy porwało / rozbawiło / wzruszyło?' },
+    { key: 'audiovisual', label: 'Wizualia i audio', sub: 'Obraz, animacja, muzyka, dźwięk' },
+    { key: 'rewatch', label: 'Chęć na powtórkę', sub: 'Czy obejrzelibyśmy to jeszcze raz?' },
+    { key: 'togetherFun', label: 'Wspólny vibe / frajda we dwoje', sub: 'Jak dobrze spędzało się przy tym czas razem?' }
+  ];
+
+  let entries = [];
+  let currentMode = 'shared';
+  let currentFilter = 'Wszystkie';
+
+  const form = document.getElementById('rating-form');
+  const titleInput = document.getElementById('title');
+  const typeSelect = document.getElementById('type');
+  const noteInput = document.getElementById('note');
+  const slidersContainer = document.getElementById('sliders-container');
+  const rankingList = document.getElementById('ranking-list');
+  const statsSummary = document.getElementById('stats-summary');
+  const modeButtons = document.querySelectorAll('.mode-btn');
+  const filterPills = document.querySelectorAll('.pill');
+  const btnExport = document.getElementById('btn-export');
+  const inputImport = document.getElementById('input-import');
+  const toastEl = document.getElementById('toast');
+  const syncDot = document.getElementById('sync-dot');
+  const syncText = document.getElementById('sync-text');
+
+  renderSliders();
+
+  onSnapshot(rankingCol, (snapshot) => {
+    entries = snapshot.docs.map(d => ({
+      docId: d.id,
+      ...d.data()
+    }));
+    syncDot.classList.remove('offline');
+    syncText.textContent = 'Zapis w chmurze aktywny';
+    renderRanking();
+  }, (error) => {
+    console.error(error);
+    syncDot.classList.add('offline');
+    syncText.textContent = 'Błąd połączenia z bazą';
+    showToast('Utwórz bazę Firestore w konsoli Firebase!');
+  });
+
+  function createCriteriaHTML(prefix) {
+    return CRITERIA.map(c => `
+      <div class="rating-row">
+        <div class="rating-header">
+          <div>
+            <span class="q-title">${c.label}</span>
+            <span class="q-sub">${c.sub}</span>
+          </div>
+          <span class="rating-val" id="val-${prefix}-${c.key}">7 / 10</span>
+        </div>
+        <input type="range" min="1" max="10" step="1" value="7" data-prefix="${prefix}" data-key="${c.key}">
+      </div>
+    `).join('');
+  }
+
+  function renderSliders() {
+    if (currentMode === 'shared') {
+      slidersContainer.innerHTML = `<div class="person-block">${createCriteriaHTML('shared')}</div>`;
+    } else {
+      slidersContainer.innerHTML = `
+        <div class="person-block">
+          <div class="person-header">
+            <strong>👦 Moja ocena (Ja)</strong>
+            <label class="toggle-person"><input type="checkbox" id="enable-me" checked> Uwzględnij</label>
+          </div>
+          <div id="inputs-me">${createCriteriaHTML('me')}</div>
+        </div>
+        <div class="person-block">
+          <div class="person-header">
+            <strong>👧 Jej ocena (Ona)</strong>
+            <label class="toggle-person"><input type="checkbox" id="enable-her" checked> Uwzględnij</label>
+          </div>
+          <div id="inputs-her">${createCriteriaHTML('her')}</div>
+        </div>
+      `;
+
+      const enableMe = document.getElementById('enable-me');
+      const enableHer = document.getElementById('enable-her');
+      enableMe.addEventListener('change', () => document.getElementById('inputs-me').classList.toggle('disabled-section', !enableMe.checked));
+      enableHer.addEventListener('change', () => document.getElementById('inputs-her').classList.toggle('disabled-section', !enableHer.checked));
+    }
+
+    slidersContainer.querySelectorAll('input[type="range"]').forEach(slider => {
+      slider.addEventListener('input', (e) => {
+        const { prefix, key } = e.target.dataset;
+        document.getElementById(`val-${prefix}-${key}`).textContent = `${e.target.value} / 10`;
+      });
+    });
+  }
+
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modeButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMode = btn.dataset.mode;
+      renderSliders();
+    });
+  });
+
+  function getScoresFromPrefix(prefix) {
+    const scores = {};
+    CRITERIA.forEach(c => {
+      scores[c.key] = Number(slidersContainer.querySelector(`input[data-prefix="${prefix}"][data-key="${c.key}"]`).value);
+    });
+    return scores;
+  }
+
+  function calculateAverage(scoresObj) {
+    const values = Object.values(scoresObj);
+    return Number((values.reduce((acc, v) => acc + v, 0) / values.length).toFixed(2));
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+    if (!title) return;
+
+    let entryData = {
+      title,
+      type: typeSelect.value,
+      note: noteInput.value.trim(),
+      mode: currentMode,
+      createdAt: Date.now(),
+      ratings: {}
+    };
+
+    if (currentMode === 'shared') {
+      const sharedScores = getScoresFromPrefix('shared');
+      entryData.ratings.shared = sharedScores;
+      entryData.average = calculateAverage(sharedScores);
+    } else {
+      const useMe = document.getElementById('enable-me').checked;
+      const useHer = document.getElementById('enable-her').checked;
+      if (!useMe && !useHer) {
+        showToast('Zaznacz przynajmniej jedną osobę!');
+        return;
+      }
+
+      let allValues = [];
+      if (useMe) {
+        const meScores = getScoresFromPrefix('me');
+        entryData.ratings.me = meScores;
+        entryData.meAverage = calculateAverage(meScores);
+        allValues.push(...Object.values(meScores));
+      }
+      if (useHer) {
+        const herScores = getScoresFromPrefix('her');
+        entryData.ratings.her = herScores;
+        entryData.herAverage = calculateAverage(herScores);
+        allValues.push(...Object.values(herScores));
+      }
+      entryData.average = Number((allValues.reduce((acc, v) => acc + v, 0) / allValues.length).toFixed(2));
+    }
+
+    try {
+      await addDoc(rankingCol, entryData);
+      form.reset();
+      renderSliders();
+      showToast(`Zapisano „${title}” (${entryData.average.toFixed(2)} / 10)`);
+    } catch (err) {
+      showToast('Błąd zapisu! Upewnij się, że Firestore jest utworzony.');
+    }
+  });
+
+  function renderRanking() {
+    const sortedAll = [...entries].sort((a, b) => b.average - a.average || (b.createdAt || 0) - (a.createdAt || 0));
+    const filtered = currentFilter === 'Wszystkie' ? sortedAll : sortedAll.filter(item => item.type === currentFilter);
+
+    statsSummary.textContent = `${filtered.length} ${getPolishPlural(filtered.length)}`;
+
+    if (filtered.length === 0) {
+      rankingList.innerHTML = `
+        <div class="empty-state">
+          <h3>Brak pozycji na liście</h3>
+          <p>Dodaj pierwszy tytuł w formularzu obok — zapisze się w chmurze dla Was obojga.</p>
+        </div>
+      `;
+      return;
+    }
+
+    rankingList.innerHTML = filtered.map((item, index) => {
+      const rank = index + 1;
+      let topClass = '';
+      let medal = `#${rank}`;
+      if (rank === 1) { topClass = 'top-1'; medal = '🥇 1'; }
+      else if (rank === 2) { topClass = 'top-2'; medal = '🥈 2'; }
+      else if (rank === 3) { topClass = 'top-3'; medal = '🥉 3'; }
+
+      let modeLabel = 'Wspólna ocena';
+      let splitInfoHTML = '';
+      if (item.mode === 'split') {
+        const parts = [];
+        if (item.meAverage !== undefined) parts.push(`Ja: ${item.meAverage.toFixed(2)}`);
+        if (item.herAverage !== undefined) parts.push(`Ona: ${item.herAverage.toFixed(2)}`);
+        modeLabel = parts.length === 2 ? 'Ocena: Ja i Ona' : (item.meAverage !== undefined ? 'Ocena: tylko Ja' : 'Ocena: tylko Ona');
+        splitInfoHTML = `<div class="score-split">${parts.join(' • ')}</div>`;
+      }
+
+      const breakdownHTML = CRITERIA.map(c => {
+        let valText = '';
+        if (item.mode === 'shared') {
+          valText = `${item.ratings.shared[c.key]}/10`;
+        } else {
+          const meVal = item.ratings.me ? item.ratings.me[c.key] : null;
+          const herVal = item.ratings.her ? item.ratings.her[c.key] : null;
+          if (meVal !== null && herVal !== null) valText = `Ja: ${meVal} | Ona: ${herVal}`;
+          else if (meVal !== null) valText = `Ja: ${meVal}/10`;
+          else valText = `Ona: ${herVal}/10`;
+        }
+        return `<div class="breakdown-item"><span>${c.label}</span><strong>${valText}</strong></div>`;
+      }).join('');
+
+      return `
+        <article class="card ${topClass}">
+          <div class="card-top">
+            <div class="card-title-group">
+              <div class="rank-badge">${medal}</div>
+              <div>
+                <h2 class="card-title">${escapeHTML(item.title)}</h2>
+                <div class="card-meta">
+                  <span class="type-tag">${escapeHTML(item.type)}</span>
+                  <span class="mode-tag">${modeLabel}</span>
+                </div>
+              </div>
+            </div>
+            <div class="score-box">
+              <div class="score-main">${item.average.toFixed(2)} <span>/ 10</span></div>
+              ${splitInfoHTML}
+            </div>
+          </div>
+          ${item.note ? `<div class="card-note">„${escapeHTML(item.note)}”</div>` : ''}
+          <div class="card-footer">
+            <button type="button" class="breakdown-toggle" onclick="toggleBreakdown('${item.docId}')">▾ Szczegóły kategorii</button>
+            <button type="button" class="btn-danger-ghost" onclick="deleteEntry('${item.docId}')">Usuń</button>
+            <div class="breakdown-grid" id="breakdown-${item.docId}">${breakdownHTML}</div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  window.toggleBreakdown = (id) => {
+    const el = document.getElementById(`breakdown-${id}`);
+    if (el) el.classList.toggle('open');
+  };
+
+  window.deleteEntry = async (docId) => {
+    const target = entries.find(e => e.docId === docId);
+    if (!target) return;
+    if (confirm(`Usunąć „${target.title}” z rankingu?`)) {
+      try {
+        await deleteDoc(doc(db, "ranking", docId));
+        showToast('Usunięto z bazy.');
+      } catch (err) {
+        showToast('Błąd podczas usuwania.');
+      }
+    }
+  };
+
+  filterPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      filterPills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentFilter = pill.dataset.filter;
+      renderRanking();
+    });
+  });
+
+  btnExport.addEventListener('click', () => {
+    if (!entries.length) return showToast('Ranking jest pusty.');
+    const cleanData = entries.map(({ docId, ...rest }) => rest);
+    const blob = new Blob([JSON.stringify(cleanData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nasz-ranking-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Pobrano kopię zapasową JSON.');
+  });
+
+  inputImport.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const imported = JSON.parse(event.target.result);
+        if (!Array.isArray(imported)) throw new Error();
+        let added = 0;
+        for (const item of imported) {
+          if (item && typeof item.title === 'string' && typeof item.average === 'number' && item.ratings) {
+            const { id, docId, ...cleanItem } = item;
+            await addDoc(rankingCol, { ...cleanItem, createdAt: Date.now() });
+            added++;
+          }
+        }
+        showToast(`Zaimportowano do chmury: ${added} pozycji.`);
+      } catch {
+        showToast('Nieprawidłowy plik JSON.');
+      } finally {
+        inputImport.value = '';
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  function escapeHTML(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function getPolishPlural(count) {
+    if (count === 1) return 'pozycja';
+    const lastDigit = count % 10;
+    const lastTwo = count % 100;
+    if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) return 'pozycje';
+    return 'pozycji';
+  }
+
+  let toastTimer;
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>
